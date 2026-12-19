@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fc">
+  <title>Křížovky ∞ · České křížovky bez konce</title>
+  <meta name="description" content="Hrajte české křížovky zdarma. Zvolte velikost a obtížnost, luštěte v prohlížeči nebo si nové křížovky vytiskněte.">
+  <link rel="icon" href="znak.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styl.css">
+  <script defer src="slovnik.js"></script>
+  <script defer src="vyklady.js"></script>
+  <script defer src="generator.js"></script>
+  <script defer src="hra.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.5 2.3Q12 12.5 12 14m0 3h.01"/></symbol>
+    <symbol id="print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H4q-2 0-2-2v-4q0-2 2-2h16q2 0 2 2v4q0 2-2 2h-2M6 14h12v7H6zm11-2h1"/></symbol>
+    <symbol id="trophy" viewBox="0 0 24 24"><path d="M7 3h10v6q0 6-5 6T7 9zM7 5H3q0 6 4.5 6M17 5h4q0 6-4.5 6M12 15v4m-5 2q5-4 10 0z"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8"/><path d="M12 9v5l3 1M10 2h4m-2 0v3m6 2 1.5-1.5"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="4"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="checkCircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12 2.8 2.8L16.5 9"/></symbol>
+    <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4.3-4-9a7 7 0 0 1 14 0c0 4.7-4 6-4 9zm1 4h4M10 8q0-2 2-2"/></symbol>
+    <symbol id="undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h12a5.5 5.5 0 0 1 0 11H9"/></symbol>
+    <symbol id="across" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+    <symbol id="levels" viewBox="0 0 24 24"><path d="M5 19v-4m7 4V9m7 10V4" stroke-width="3.5"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/></symbol>
+    <symbol id="saved" viewBox="0 0 24 24"><path d="M6 18a5 5 0 0 1 0-10 6.5 6.5 0 0 1 12 1 4.5 4.5 0 0 1 0 9M9 16l2.5 2.5L16 13"/></symbol>
+  </svg>
+
+  <div id="game">
+    <header>
+      <div class="wrap head">
+        <h1><img src="znak.svg" width="40" height="40" alt="">Křížovky<svg class="infinity" viewBox="0 0 40 22" aria-label="bez konce"><path d="M20 11C15 5 13 3 9 3a8 8 0 1 0 0 16c8 0 14-16 22-16a8 8 0 1 1 0 16c-4 0-6-2-11-8Z"/></svg></h1>
+        <div class="wins" title="Celkem vyluštěných křížovek"><svg><use href="#trophy"/></svg><span id="wins">0</span><span>vyluštěno</span></div>
+        <button id="how" class="quiet" aria-label="Jak hrát"><svg><use href="#help"/></svg><span>Jak hrát</span></button>
+        <button id="printBtn" class="quiet" aria-label="Tisk a PDF"><svg><use href="#print"/></svg><span>Tisk / PDF</span></button>
+        <button class="primary" id="new"><svg><use href="#plus"/></svg>Nová<span class="long"> křížovka</span></button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="status">
+        <div class="info">
+          <h2 id="title">Křížovka</h2>
+          <span><svg><use href="#levels"/></svg><span id="level"></span></span>
+          <span><svg><use href="#grid"/></svg><span id="size"></span></span>
+        </div>
+        <div class="timer"><svg><use href="#clock"/></svg><span id="time">00:00</span>
+          <button class="icon" id="pauseBtn" aria-label="Pozastavit" title="Pozastavit čas"><svg><use href="#pause"/></svg></button>
+        </div>
+      </div>
+      <div class="layout">
+        <section class="play" aria-label="Hrací plocha">
+          <div class="current">
+            <button id="prevBtn" class="icon" aria-label="Předchozí heslo"><svg><use href="#prev"/></svg></button>
+            <div class="prompt" aria-live="polite">
+              <strong id="activeNumber"></strong><svg><use id="direction" href="#across"/></svg>
+              <span id="question"></span><span id="length"></span>
+            </div>
+            <button id="nextBtn" class="icon" aria-label="Další heslo"><svg><use href="#next"/></svg></button>
+          </div>
+          <div class="board">
+            <div id="gridBoard" aria-hidden="true"></div>
+            <input id="typing" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Písmeno v křížovce">
+          </div>
+          <div class="tools">
+            <button id="back" title="Vrátit poslední tah (Ctrl+Z)"><svg><use href="#undo"/></svg>Zpět</button>
+            <button id="hint" title="Odkrýt jedno písmeno"><svg><use href="#bulb"/></svg>Nápověda</button>
+            <button id="checkBtn"><svg><use href="#checkCircle"/></svg>Zkontrolovat</button>
+          </div>
+        </section>
+        <aside>
+          <div class="progress">
+            <div><strong>Vyplněno</strong><span id="count"></span></div>
+            <progress id="progress" value="0" max="1" aria-label="Vyplněná políčka"></progress>
+          </div>
+          <section class="clues">
+            <h3><svg><use href="#across"/></svg>Vodorovně<span id="acrossCount"></span></h3>
+            <div class="list" id="acrossList"></div>
+          </section>
+          <section class="clues">
+            <h3><svg><use href="#down"/></svg>Svisle<span id="downCount"></span></h3>
+            <div class="list" id="downList"></div>
+          </section>
+        </aside>
+      </div>
+      <footer>
+        <span id="saveState"><svg><use href="#saved"/></svg><span>Uloženo v prohlížeči</span></span>
+        <button id="sourceBtn" class="quiet"></button>
+      </footer>
+    </main>
+  </div>
+  <noscript>Pro generování křížovek zapněte JavaScript.</noscript>
+  <div id="toast" role="status"></div>
+  <dialog id="settings" aria-labelledby="settingTitle">
+    <button class="icon close" aria-label="Zavřít"><svg><use href="#close"/></svg></button>
+    <h2 id="settingTitle">Nová křížovka</h2>
+    <form id="newForm">
+      <fieldset><legend>Velikost mřížky</legend>
+        <div class="choices">
+          <label><input type="radio" name="size" value="9"><strong>9 × 9</strong>Malá</label>
+          <label><input type="radio" name="size" value="13"><strong>13 × 13</strong>Střední</label>
+          <label><input type="radio" name="size" value="17"><strong>17 × 17</strong>Velká</label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Obtížnost</legend>
+        <div class="choices" id="levelsGroup">
+          <label><input type="radio" name="level" value="0"><strong>Lehká</strong><span></span></label>
+          <label><input type="radio" name="level" value="1"><strong>Klasická</strong><span></span></label>
+          <label><input type="radio" name="level" value="2"><strong>Náročná</strong><span></span></label>
+        </div>
+      </fieldset>
+      <p id="replaceNote">Nová hra nahradí rozehranou křížovku.</p>
+      <button class="primary full" type="submit">Vygenerovat a hrát</button>
+    </form>
+  </dialog>
+  <dialog id="helpDialog" aria-labelledby="howTitle">
+    <button class="icon close" aria-label="Zavřít"><svg><use href="#close"/></svg></button>
+    <h2 id="howTitle">Jak hrát</h2>
+    <p>Vyberte políčko nebo zadání a pište. Písmena můžete psát i bez háčků a čárek. <b>CH</b> zabírá dvě políčka.</p>
+    <p>Na křížení přepnete směr druhým kliknutím nebo mezerníkem. Šipky posouvají výběr, Enter přejde na další heslo a Backspace maže.</p>
+    <p><b>Nápověda</b> odkryje jedno písmeno. <b>Zkontrolovat</b> označí chyby červeně. Po správném vyplnění celé mřížky hra sama ohlásí výhru.</p>
+    <p>Rozehraná hra i výsledky se ukládají do tohoto prohlížeče, pokud je místní úložiště dostupné.</p>
+    <button class="primary full close">Zpátky ke hře</button>
+  </dialog>
+  <dialog id="sources" aria-labelledby="sourceTitle">
+    <button class="icon close" aria-label="Zavřít"><svg><use href="#close"/></svg></button>
+    <h2 id="sourceTitle">Slovník a zdroje</h2>
+    <p id="wordsInfo"></p>
+    <p>Rozšířený slovník obsahuje vybrané a upravené výklady přispěvatelů <a href="https://cs.wiktionary.org/" target="_blank" rel="noopener">českého Wikislovníku</a>. Data zpracoval nástroj Wiktextract na <a href="https://kaikki.org/cswiktionary/" target="_blank" rel="noopener">kaikki.org</a>. Výklady jsme filtrovali, zkrátili a sjednotili jejich zápis.</p>
+    <p>Tyto výklady včetně úprav jsou dostupné pod licencí <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.cs" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Pro výběr běžných slov posloužil seznam <a href="https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/cs/cs_50k.txt" target="_blank" rel="noopener">FrequencyWords</a>.</p>
+    <details id="citations"><summary>Zdroje hesel této hry (obsahují řešení)</summary><div></div></details>
+    <p>Písmo DM Sans · <a href="pismo/OFL.txt" target="_blank" rel="noopener">SIL Open Font License</a></p>
+  </dialog>
+  <dialog id="printing" aria-labelledby="printTitle">
+    <button class="icon close" aria-label="Zavřít"><svg><use href="#close"/></svg></button>
+    <h2 id="printTitle">Tisk / PDF</h2>
+    <form id="printForm">
+      <label class="row">Počet křížovek <input type="number" name="amount" min="1" max="30" value="1" required></label>
+      <label class="row"><input type="checkbox" name="solutions"> Přidat řešení na konec</label>
+      <p>První bude prázdná verze aktuální křížovky. Další vzniknou se stejnou velikostí a obtížností. Pro PDF vyberte v okně tisku „Uložit jako PDF“.</p>
+      <button class="primary full" type="submit"><svg><use href="#print"/></svg>Otevřít tisk</button>
+    </form>
+  </dialog>
+  <dialog id="paused" class="center" aria-labelledby="pauseTitle">
+    <svg class="big"><use href="#clock"/></svg>
+    <h2 id="pauseTitle">Hra pozastavena</h2>
+    <button class="primary full close">Pokračovat</button>
+  </dialog>
+  <dialog id="win" class="center" aria-labelledby="winTitle">
+    <button class="icon close" aria-label="Zavřít"><svg><use href="#close"/></svg></button>
+    <svg class="big trophy"><use href="#trophy"/></svg>
+    <h2 id="winTitle">Vyluštěno!</h2>
+    <p id="summary"></p>
+    <button class="primary full" id="again">Další křížovka</button>
+    <button class="quiet full close">Prohlédnout řešení</button>
+  </dialog>
+  <div id="paper"></div>
+</body>
+</html>
