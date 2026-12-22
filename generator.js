@@ -123,5 +123,5 @@ const crossword = (() => {
         return { size, level, words: best.words };
     }
 
-    return { create, counts: banks.map((_, i) => banks.slice(0, i + 1).flat().length) };
+    return { create };
 })();

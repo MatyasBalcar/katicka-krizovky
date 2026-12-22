@@ -1,6 +1,5 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const levels = ['Lehká', 'Klasická', 'Náročná'];
 const format = n => n.toLocaleString('cs-CZ');
 const storageKey = 'krizovky-infinity-v1';
 const typing = $('typing');
@@ -74,15 +73,13 @@ function describe(word) {
 function render() {
     undo = [];
     errors.clear();
-    const { size, level, words } = game;
+    const { size, words } = game;
     solution = Array(size * size).fill('');
     membership = Array.from(solution, () => []);
     const numbers = [];
     order = [];
     buttons = [];
     $('title').textContent = 'Křížovka č. ' + state.number;
-    $('level').textContent = levels[level];
-    $('size').textContent = size + ' × ' + size;
     $('wins').textContent = format(state.wins);
     $('acrossList').replaceChildren();
     $('downList').replaceChildren();
@@ -396,11 +393,11 @@ function printGrid({ size, words }, solutions) {
 }
 
 function addPage(puzzle, index, solutionPage) {
-    const { size, level, words } = puzzle;
+    const { words } = puzzle;
     const page = document.createElement('section');
     page.className = 'sheet';
     const title = document.createElement('h2');
-    title.textContent = (solutionPage ? 'Řešení' : 'Křížovka') + ' č. ' + index + '  ·  ' + levels[level] + '  ·  ' + size + ' × ' + size;
+    title.textContent = (solutionPage ? 'Řešení' : 'Křížovka') + ' č. ' + index;
     const grid = printGrid(puzzle, solutionPage);
     const clues = document.createElement('div');
     clues.className = 'printedClues';
@@ -457,9 +454,6 @@ window.addEventListener('afterprint', () => {
     tick();
 });
 
-document.querySelectorAll('#levelsGroup span').forEach((el, i) => el.textContent = format(crossword.counts[i]) + ' hesel');
-$('sourceBtn').textContent = 'Slovník a zdroje · ' + format(crossword.counts[2]) + ' hesel';
-$('wordsInfo').textContent = 'Lehká hra využívá ' + format(crossword.counts[0]) + ' ručně připravených hesel. Klasická přidává běžná slova a náročná čerpá ze všech ' + format(crossword.counts[2]) + ' hesel včetně méně známých výrazů.';
 try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (saved?.game && Array.isArray(saved.game.words) && saved.game.words.length && [9, 13, 17].includes(saved.game.size)) {
